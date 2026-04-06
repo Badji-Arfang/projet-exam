@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+//import { Link } from 'react-router-dom';
 import { Star, MapPin, Clock, Users, ChevronRight, Heart } from 'lucide-react';
 import { Restaurant } from '../types/restaurant';
 

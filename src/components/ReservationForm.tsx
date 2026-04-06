@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { X, CheckCircle, AlertCircle, Calendar, Clock, Users, User, Phone, Mail, MessageSquare } from 'lucide-react';
+import { useState } from 'react';
+import { X, CheckCircle, Calendar, Clock, Users, User, Phone, Mail, MessageSquare } from 'lucide-react';
 import { Restaurant } from '../types/restaurant';
 import { Reservation } from '../types/reservation';
 

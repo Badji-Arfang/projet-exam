@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Calendar, Clock, Users, MapPin, CheckCircle, XCircle, AlertCircle, Trash2, Search, Filter } from 'lucide-react';
+import { Calendar, Clock, Users, MapPin, CheckCircle, XCircle, AlertCircle, Trash2, Search} from 'lucide-react';
 import { Reservation, StatutReservation } from '../types/reservation';
 import useLocalStorage from '../hooks/useLocalStorage';
 
@@ -48,14 +48,7 @@ const Reservations = () => {
     setASupprimer(null);
   };
 
-  const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('fr-SN', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-  };
+ 
 
   const formatDateCreation = (dateStr: string) => {
     return new Date(dateStr).toLocaleDateString('fr-SN', {

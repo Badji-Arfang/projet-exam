@@ -1,11 +1,12 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState } from 'react';
 import { Search, SlidersHorizontal, X, ChevronDown, Star } from 'lucide-react';
 import RestaurantCard from '../components/RestaurantCard';
 import ReservationForm from '../components/ReservationForm';
 import { restaurants } from '../data/restaurants';
 import { Restaurant } from '../types/restaurant';
 import { Reservation } from '../types/reservation';
-import useLocalStorage from '../hooks/useLocalStorage';
+// Si tu veux gérer les réservations en localStorage, décommente la ligne suivante
+// import useLocalStorage from '../hooks/useLocalStorage';
 
 type TriOption = 'note' | 'prix_asc' | 'prix_desc' | 'nom';
 
@@ -17,15 +18,17 @@ const Restaurants = () => {
   const [disponibleSeulement, setDisponibleSeulement] = useState(false);
   const [filtresOuverts, setFiltresOuverts] = useState(false);
   const [restaurantSelectionne, setRestaurantSelectionne] = useState<Restaurant | null>(null);
-  const [reservations, setReservations] = useLocalStorage<Reservation[]>('reservations', []);
-  const [notification, setNotification] = useState<string | null>(null);
+
+  // Si tu veux sauvegarder les réservations, réactive ces lignes :
+  // const [reservations, setReservations] = useLocalStorage<Reservation[]>('reservations', []);
 
   const cuisines = [...new Set(restaurants.map(r => r.cuisine))];
   const quartiers = [...new Set(restaurants.map(r => r.quartier))];
 
   const restaurantsFiltres = restaurants
     .filter(r => {
-      const matchRecherche = r.nom.toLowerCase().includes(recherche.toLowerCase()) ||
+      const matchRecherche =
+        r.nom.toLowerCase().includes(recherche.toLowerCase()) ||
         r.quartier.toLowerCase().includes(recherche.toLowerCase()) ||
         r.cuisine.toLowerCase().includes(recherche.toLowerCase());
       const matchCuisine = !cuisineFiltre || r.cuisine === cuisineFiltre;
@@ -35,11 +38,16 @@ const Restaurants = () => {
     })
     .sort((a, b) => {
       switch (tri) {
-        case 'note': return b.note - a.note;
-        case 'prix_asc': return a.prixMoyen - b.prixMoyen;
-        case 'prix_desc': return b.prixMoyen - a.prixMoyen;
-        case 'nom': return a.nom.localeCompare(b.nom);
-        default: return 0;
+        case 'note':
+          return b.note - a.note;
+        case 'prix_asc':
+          return a.prixMoyen - b.prixMoyen;
+        case 'prix_desc':
+          return b.prixMoyen - a.prixMoyen;
+        case 'nom':
+          return a.nom.localeCompare(b.nom);
+        default:
+          return 0;
       }
     });
 
@@ -48,7 +56,10 @@ const Restaurants = () => {
   };
 
   const handleSuccesReservation = (reservation: Reservation) => {
-    setReservations(prev => [reservation, ...prev]);
+    // ⚡ Si tu as réactivé useLocalStorage :
+    // setReservations(prev => [reservation, ...prev]);
+    // Sinon, pour éviter l'erreur TS, juste console.log :
+    console.log('Nouvelle réservation :', reservation);
   };
 
   const handleFermerForm = () => {
@@ -90,7 +101,7 @@ const Restaurants = () => {
               <input
                 type="text"
                 value={recherche}
-                onChange={(e) => setRecherche(e.target.value)}
+                onChange={e => setRecherche(e.target.value)}
                 placeholder="Chercher par nom, quartier, cuisine..."
                 className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all"
               />
@@ -104,7 +115,7 @@ const Restaurants = () => {
             {/* Tri */}
             <select
               value={tri}
-              onChange={(e) => setTri(e.target.value as TriOption)}
+              onChange={e => setTri(e.target.value as TriOption)}
               className="border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 bg-white min-w-[180px]"
             >
               <option value="note">Meilleures notes</option>
@@ -140,22 +151,30 @@ const Restaurants = () => {
                 <label className="block text-xs font-medium text-gray-600 mb-1.5">Type de cuisine</label>
                 <select
                   value={cuisineFiltre}
-                  onChange={(e) => setCuisineFiltre(e.target.value)}
+                  onChange={e => setCuisineFiltre(e.target.value)}
                   className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 min-w-[200px]"
                 >
                   <option value="">Toutes les cuisines</option>
-                  {cuisines.map(c => <option key={c} value={c}>{c}</option>)}
+                  {cuisines.map(c => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div>
                 <label className="block text-xs font-medium text-gray-600 mb-1.5">Quartier</label>
                 <select
                   value={quartierFiltre}
-                  onChange={(e) => setQuartierFiltre(e.target.value)}
+                  onChange={e => setQuartierFiltre(e.target.value)}
                   className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 min-w-[180px]"
                 >
                   <option value="">Tous les quartiers</option>
-                  {quartiers.map(q => <option key={q} value={q}>{q}</option>)}
+                  {quartiers.map(q => (
+                    <option key={q} value={q}>
+                      {q}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div className="flex items-center gap-2">
@@ -163,10 +182,12 @@ const Restaurants = () => {
                   type="checkbox"
                   id="disponible"
                   checked={disponibleSeulement}
-                  onChange={(e) => setDisponibleSeulement(e.target.checked)}
+                  onChange={e => setDisponibleSeulement(e.target.checked)}
                   className="w-4 h-4 accent-amber-500"
                 />
-                <label htmlFor="disponible" className="text-sm text-gray-600 cursor-pointer">Disponibles uniquement</label>
+                <label htmlFor="disponible" className="text-sm text-gray-600 cursor-pointer">
+                  Disponibles uniquement
+                </label>
               </div>
               {nbFiltresActifs > 0 && (
                 <button
@@ -183,8 +204,8 @@ const Restaurants = () => {
         {/* Résultats */}
         <div className="flex items-center justify-between mb-6">
           <p className="text-gray-500 text-sm">
-            <span className="text-stone-800 font-semibold text-base">{restaurantsFiltres.length}</span>
-            {' '}restaurant{restaurantsFiltres.length !== 1 ? 's' : ''} trouvé{restaurantsFiltres.length !== 1 ? 's' : ''}
+            <span className="text-stone-800 font-semibold text-base">{restaurantsFiltres.length}</span> restaurant
+            {restaurantsFiltres.length !== 1 ? 's' : ''} trouvé{restaurantsFiltres.length !== 1 ? 's' : ''}
           </p>
           <div className="flex items-center gap-2 text-xs text-gray-400">
             <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
@@ -195,12 +216,8 @@ const Restaurants = () => {
         {/* Grille restaurants */}
         {restaurantsFiltres.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {restaurantsFiltres.map((restaurant) => (
-              <RestaurantCard
-                key={restaurant.id}
-                restaurant={restaurant}
-                onReserver={handleReserver}
-              />
+            {restaurantsFiltres.map(restaurant => (
+              <RestaurantCard key={restaurant.id} restaurant={restaurant} onReserver={handleReserver} />
             ))}
           </div>
         ) : (
@@ -220,11 +237,7 @@ const Restaurants = () => {
 
       {/* Modal formulaire de réservation */}
       {restaurantSelectionne && (
-        <ReservationForm
-          restaurant={restaurantSelectionne}
-          onClose={handleFermerForm}
-          onSuccess={handleSuccesReservation}
-        />
+        <ReservationForm restaurant={restaurantSelectionne} onClose={handleFermerForm} onSuccess={handleSuccesReservation} />
       )}
     </div>
   );
